@@ -4,9 +4,6 @@ From Fermi–Dirac statistics to capacitance–voltage profiling: a compact, ful
 computational study of carrier statistics, donor freeze-out, hydrogenic donors, p–n junction electrostatics
 and C–V doping profiling.
 
-[![tests](https://github.com/shreyamittal0622/semiconductor-carriers-and-doping/actions/workflows/tests.yml/badge.svg)](.github/workflows/tests.yml)
-
-All results and figures in this README are taken from the outputs of the two notebooks in `notebooks/`.
 
 ---
 
@@ -18,7 +15,7 @@ All results and figures in this README are taken from the outputs of the two not
 - [Part 3 – Hydrogenic donor and the Mott criterion](#3-hydrogenic-donor-and-the-mott-criterion)
 - [Part 4 – Nonlinear Poisson solver for a p–n junction](#4-nonlinear-poisson-solver-for-a-pn-junction)
 - [Part 5 – C–V profiling and Mott–Schottky analysis](#5-cv-profiling-and-mottschottky-analysis)
-- [§ 6 – Assumptions and caveats](#6-assumptions-and-caveats)
+- [Part 6 – Assumptions and caveats](#6-assumptions-and-caveats)
 
 ---
 
@@ -76,27 +73,29 @@ is split at the Fermi edge $x=\eta$.
 ### Effective density of states
 
 $$
-\begin{aligned}
-N_{c,v}(T) &= 2\left(\frac{2\pi\, m^{*}_{e,h}\, k_B T}{h^{2}}\right)^{3/2} \\[6pt]
-           &= C_{\mathrm{DOS}}\left(\frac{m^{*}}{m_0}\right)^{3/2} T^{3/2},
-\end{aligned}
+N_{c,v}(T) = 2\left(\frac{2\pi m^{\ast}_{e,h} k_B T}{h^{2}}\right)^{3/2}
+$$
+
+Writing the mass in units of the free-electron mass $m_0$:
+
+$$
+N_{c,v}(T) = C_{\mathrm{DOS}} \left(\frac{m^{\ast}}{m_0}\right)^{3/2} T^{3/2}
 $$
 
 where
 
 $$
-C_{\mathrm{DOS}} = 2\left(\frac{2\pi\, m_0\, k_B}{h^{2}}\right)^{3/2}.
+C_{\mathrm{DOS}} = 2\left(\frac{2\pi m_0 k_B}{h^{2}}\right)^{3/2}
 $$
 
 | Symbol | Meaning |
 |---|---|
-| $N_c,\ N_v$ | effective density of states of the conduction / valence band |
-| $m^{*}_{e},\ m^{*}_{h}$ | electron / hole density-of-states effective mass |
+| $N_c$, $N_v$ | effective density of states of the conduction / valence band |
+| $m_e^{\ast}$, $m_h^{\ast}$ | electron / hole density-of-states effective mass |
 | $m_0$ | free-electron rest mass |
 | $k_B$ | Boltzmann constant |
 | $h$ | Planck constant |
 | $T$ | absolute temperature |
-
 **Boltzmann approximation and its failure point.** For $\eta\ll0$, $F_{1/2}\to e^{\eta}$, so $n\approx N_ce^{\eta}$.
 The relative error is
 
@@ -111,8 +110,13 @@ The 1 % threshold $\varepsilon(\eta^*)=0.01$ is found with Brent's method (`bren
 **Intrinsic carrier concentration** (non-degenerate, $np=n_i^2$):
 
 $$
-n_i(T)=\sqrt{N_cN_v}\;e^{-E_g(T)/2k_BT}
-= C_{\rm DOS}\,(m^*_em^*_h)^{3/4}\,T^{3/2}\,e^{-E_g(T)/2k_BT}.
+n_{i}(T) = \sqrt{N_{c}N_{v}}\ \exp\left(-\frac{E_{g}(T)}{2k_{B}T}\right)
+$$
+
+Substituting $N_c$ and $N_v$ from the density-of-states expression:
+
+$$
+n_{i}(T) = C_{\mathrm{DOS}}\left(m_{e}^{\ast}m_{h}^{\ast}\right)^{3/4} T^{3/2}\ \exp\left(-\frac{E_{g}(T)}{2k_{B}T}\right)
 $$
 
 **Temperature-dependent gap (Varshni):**
@@ -216,12 +220,42 @@ so a raw Arrhenius fit overestimates $\Delta E_d$ by roughly $\tfrac32k_B\bar T\
 
 ### 3.1 Equations
 
-A shallow donor is a hydrogen atom embedded in a dielectric with an effective mass. Rescaling the Bohr model:
+A shallow donor is a hydrogen atom embedded in a dielectric with an effective mass. Rescaling the Bohr model gives the effective Bohr radius
 
 $$
-a_B^*=a_0\,\frac{\varepsilon_r}{m^*/m_0},\qquad
-E_d=\mathrm{Ry}\,\frac{m^*/m_0}{\varepsilon_r^{2}} .
+a_{B}^{\ast} = a_{0}\,\frac{\varepsilon_{r}}{m^{\ast}/m_{0}}
 $$
+
+and the donor binding energy
+
+$$
+E_{d} = \mathrm{Ry}\,\frac{m^{\ast}/m_{0}}{\varepsilon_{r}^{2}}
+$$
+
+**Inputs:** $\varepsilon_{r} = 11.4$, $m^{\ast}/m_{0} = 0.322$ (conductivity/variational mass), $a_{0} = 0.529$ Å, $\mathrm{Ry} = 13.6$ eV.
+
+**Central-cell correction.** The gap between the measured and hydrogenic binding energies is
+
+$$
+\delta_{cc} = E_{d}^{\mathrm{exp}} - E_{d}^{\mathrm{hydro}}
+$$
+
+with $E_{d}^{\mathrm{exp}} = 45.6$ meV for P in Si. It arises from the short-range core potential and valley–orbit splitting, which the screened-Coulomb model omits.
+
+**Mott criterion.** Donor wavefunctions overlap and the system turns metallic when
+
+$$
+n_{c}^{1/3}\, a_{B}^{\ast} \approx 0.25
+$$
+
+so the critical density is
+
+$$
+n_{c} = \left(\frac{0.25}{a_{B}^{\ast}}\right)^{3}
+$$
+
+At 4.2 K a sample is classified as metallic if $N_{D} \geq n_{c}^{\mathrm{exp}} = 3.74\times10^{18}\ \mathrm{cm^{-3}}$ (Si:P experiment), and as insulating (carrier freeze-out) otherwise.
+
 
 Inputs: $\varepsilon_r=11.4$, $m^*/m_0=0.322$ (conductivity/variational mass), $a_0=0.529$ Å, Ry = 13.6 eV.
 The **central-cell correction** is the gap between measurement and the hydrogenic estimate,
@@ -231,7 +265,11 @@ It arises from the short-range core potential and valley–orbit splitting, whic
 **Mott criterion** – donor wavefunctions overlap and the system turns metallic when
 
 $$
-n_c^{1/3}\,a_B^*\approx0.25\quad\Longrightarrow\quad n_c=\left(\frac{0.25}{a_B^*}\right)^{3}.
+n_{c}^{1/3}\ a_{B}^{\ast} \approx 0.25
+$$
+
+$$
+n_{c} = \left(\frac{0.25}{a_{B}^{\ast}}\right)^{3}
 $$
 
 At 4.2 K a sample is classified metallic if $N_D\ge n_c^{\rm exp}=3.74\times10^{18}$ cm⁻³ (Si:P experiment), otherwise
@@ -369,7 +407,7 @@ Debye length $L_D=\sqrt{\varepsilon_sk_BT/(q^2N)}\approx41$ nm at $10^{16}$ cm�
 
 ### 5.2 Results (from `notebooks/02_…`)
 
-![C–V profiling](figures/nb2_cv_profiling.png)
+![C–V profiling](figures/nb2_cv_profiling_v1.png)
 
 Case A (uniform $N_D=2\times10^{16}$ cm⁻³), printed output:
 
@@ -400,6 +438,4 @@ Extrapolated V_bi (1/C^2 = 0)    : -16.4935 V
 - Numerical widths and peak fields in Part 4 depend on how "width" is defined (§ 4.2); the 3.6 % field difference is
   physical (finite Debye length), not an error.
 
-## License
 
-MIT – see [LICENSE](LICENSE).
