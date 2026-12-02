@@ -73,11 +73,29 @@ is split at the Fermi edge $x=\eta$.
 
 **Effective density of states.**
 
+### Effective density of states
+
 $$
-N_{c,v}(T)=2\left(\frac{2\pi m^*_{e,h}k_BT}{h^2}\right)^{3/2}
-= C_{\rm DOS}\,(m^*/m_0)^{3/2}\,T^{3/2},
-\qquad C_{\rm DOS}=2\left(\frac{2\pi m_0k_B}{h^2}\right)^{3/2}.
+\begin{aligned}
+N_{c,v}(T) &= 2\left(\frac{2\pi\, m^{*}_{e,h}\, k_B T}{h^{2}}\right)^{3/2} \\[6pt]
+           &= C_{\mathrm{DOS}}\left(\frac{m^{*}}{m_0}\right)^{3/2} T^{3/2},
+\end{aligned}
 $$
+
+where
+
+$$
+C_{\mathrm{DOS}} = 2\left(\frac{2\pi\, m_0\, k_B}{h^{2}}\right)^{3/2}.
+$$
+
+| Symbol | Meaning |
+|---|---|
+| $N_c,\ N_v$ | effective density of states of the conduction / valence band |
+| $m^{*}_{e},\ m^{*}_{h}$ | electron / hole density-of-states effective mass |
+| $m_0$ | free-electron rest mass |
+| $k_B$ | Boltzmann constant |
+| $h$ | Planck constant |
+| $T$ | absolute temperature |
 
 **Boltzmann approximation and its failure point.** For $\eta\ll0$, $F_{1/2}\to e^{\eta}$, so $n\approx N_ce^{\eta}$.
 The relative error is
